@@ -25,7 +25,8 @@ public class Evento implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Long id;
+	
+	private Long evento_id;
 	private String descripcion;
 	private String imagen;
 	private String titulo;
@@ -61,12 +62,18 @@ public class Evento implements Serializable {
 		
 	
 	}
-	public Long getId() {
-		return id;
+
+	
+	public Long getEvento_id() {
+		return evento_id;
 	}
-	public void setEvento_Id(Long id) {
-		this.id = id;
+
+
+	public void setEvento_id(Long evento_id) {
+		this.evento_id = evento_id;
 	}
+
+
 	public String getDescripcion() {
 		return descripcion;
 	}

@@ -38,7 +38,7 @@ public class Entrada implements Serializable {
 	
 	 @JsonIgnoreProperties({"entradas"})
 	 @ManyToOne
-	 @JoinColumn(name = "id", nullable=false)
+	 @JoinColumn(name = "evento_id", nullable=false)
 	 private Evento evento;
 	
 	
@@ -131,6 +131,13 @@ public class Entrada implements Serializable {
 	public void setUsuarios(Set<Usuario> usuarios) {
 		this.usuarios = usuarios;
 	}
+	
+	
+
+
+
+
+
 
 
 

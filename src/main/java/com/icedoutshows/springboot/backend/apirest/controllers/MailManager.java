@@ -1,9 +1,14 @@
 package com.icedoutshows.springboot.backend.apirest.controllers;
 
+import java.security.SecureRandom;
+import java.util.Random;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
+
+import com.icedoutshows.springboot.backend.apirest.models.entity.Entrada;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -15,11 +20,17 @@ public class MailManager {
 	private String sender;
 	
 	String messageEmail= MessageHTML.TEMPLATE_MENSAJE;
+	String messageEntrada= MessageHTML.ENTRADA_CONFIRMACION;
+	 private String CARACTERES = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	    private SecureRandom random = new SecureRandom();
 
 	JavaMailSender javaMailSender;
 
 	public MailManager(JavaMailSender javaMailSender) {
 		this.javaMailSender = javaMailSender;
+	}
+	private String setCodeInTemplate(String templateCode,String index,String number) {
+		return templateCode.replace("{"+index+"}", number);
 	}
 	
 	public void sendMessage(String email) {
@@ -38,6 +49,46 @@ public class MailManager {
 			
 		}
 	}
+	
+	 public  String generarCadenaAleatoria(int longitud) {
+	        StringBuilder sb = new StringBuilder(longitud);
+
+	        for (int i = 0; i < longitud; i++) {
+	            int indice = random.nextInt(CARACTERES.length());
+	            char caracterAleatorio = CARACTERES.charAt(indice);
+	            sb.append(caracterAleatorio);
+	        }
+
+	        return sb.toString();
+	    }
+	
+	public void sendEntradas(Entrada entrada,String emailUser) {
+	
+		
+		try {
+			   String localMessageEntrada = messageEntrada;
+			MimeMessage message =javaMailSender.createMimeMessage();
+			MimeMessageHelper helper=new MimeMessageHelper(message);
+			message.setSubject("Entrada comprada con éxito");
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "titulo", entrada.getArtista());
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "lugar", entrada.getLugar());
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "imagen", entrada.getEvento().getImagen());
+			
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "correo", emailUser);
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "recinto", entrada.getRecinto());
+			localMessageEntrada= setCodeInTemplate(localMessageEntrada, "fecha", String.valueOf(entrada.getFecha()));
+			helper.setTo(emailUser);
+			helper.setText(localMessageEntrada,true);
+			helper.setFrom(sender);
+			javaMailSender.send(message);
+			
+		}catch(MessagingException e) {
+			throw new RuntimeException(e);
+			
+		}
+	}
+	
+
 	
 	
 }
